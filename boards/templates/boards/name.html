@@ -1,0 +1,508 @@
+{% extends "boards/base.html" %}
+{% block title %}{{ board.title }}{% endblock %}
+
+{% block body %}
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&display=swap');
+
+  .enter-page {
+    --bg-base: #070b14;
+    --glass-bg: rgba(15, 23, 42, 0.56);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #6366f1;
+    --accent-2: #22d3ee;
+    --accent-3: #a855f7;
+    --accent-glow: rgba(99, 102, 241, 0.45);
+
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-base);
+    color: var(--text-main);
+    overflow-x: hidden;
+  }
+
+  /* Многослойный анимированный фон */
+  .enter-page .bg-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 10%, #172342 0%, var(--bg-base) 72%);
+  }
+
+  .enter-page .aurora-ribbon {
+    position: absolute;
+    width: 150%;
+    height: 150%;
+    top: -25%;
+    left: -25%;
+    background:
+      conic-gradient(
+        from 90deg at 50% 50%,
+        rgba(99, 102, 241, 0.16) 0deg,
+        rgba(34, 211, 238, 0.12) 110deg,
+        rgba(168, 85, 247, 0.16) 220deg,
+        rgba(99, 102, 241, 0.16) 360deg
+      );
+    filter: blur(80px);
+    opacity: 0.7;
+    animation: enterAuroraSpin 34s linear infinite;
+  }
+
+  .enter-page .bg-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 46px 46px;
+    mask-image: radial-gradient(ellipse at 50% 45%, black 35%, transparent 82%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 45%, black 35%, transparent 82%);
+    animation: enterGridPulse 9s ease-in-out infinite alternate;
+  }
+
+  .enter-page .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(92px);
+    will-change: transform;
+  }
+
+  .enter-page .orb-1 {
+    width: 520px;
+    height: 520px;
+    background: radial-gradient(circle, #6366f1 0%, transparent 70%);
+    top: -150px;
+    left: -120px;
+    opacity: 0.52;
+    animation: enterOrbA 18s ease-in-out infinite alternate;
+  }
+
+  .enter-page .orb-2 {
+    width: 460px;
+    height: 460px;
+    background: radial-gradient(circle, #06b6d4 0%, transparent 70%);
+    bottom: -140px;
+    right: -110px;
+    opacity: 0.44;
+    animation: enterOrbB 22s ease-in-out infinite alternate;
+  }
+
+  .enter-page .orb-3 {
+    width: 390px;
+    height: 390px;
+    background: radial-gradient(circle, #a855f7 0%, transparent 70%);
+    top: 32%;
+    left: 52%;
+    opacity: 0.34;
+    animation: enterOrbC 26s ease-in-out infinite alternate;
+  }
+
+  .enter-page .orb-4 {
+    width: 260px;
+    height: 260px;
+    background: radial-gradient(circle, #38bdf8 0%, transparent 70%);
+    top: 16%;
+    right: 18%;
+    opacity: 0.25;
+    animation: enterOrbA 15s ease-in-out -5s infinite alternate-reverse;
+  }
+
+  @keyframes enterAuroraSpin {
+    0% { transform: rotate(0deg) scale(1); }
+    50% { transform: rotate(180deg) scale(1.06); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+
+  @keyframes enterGridPulse {
+    0% { opacity: 0.65; }
+    100% { opacity: 1; }
+  }
+
+  @keyframes enterOrbA {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(55px, -30px) scale(1.1); }
+    100% { transform: translate(-25px, 45px) scale(0.95); }
+  }
+
+  @keyframes enterOrbB {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(-50px, -40px) scale(1.08); }
+    100% { transform: translate(35px, 30px) scale(0.96); }
+  }
+
+  @keyframes enterOrbC {
+    0% { transform: translate(-20%, -10%) scale(0.95); }
+    50% { transform: translate(25%, 20%) scale(1.12); }
+    100% { transform: translate(-35%, 15%) scale(1); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .enter-page .aurora-ribbon,
+    .enter-page .bg-grid,
+    .enter-page .orb {
+      animation: none;
+    }
+  }
+
+  .enter-page .app {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .enter-page .gutter {
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 24px;
+    box-sizing: border-box;
+  }
+
+  .enter-page .bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(7, 11, 20, 0.72);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--glass-border);
+  }
+
+  .enter-page .bar-in {
+    min-height: 64px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .enter-page .brand {
+    font-weight: 700;
+    font-size: 1.15rem;
+    letter-spacing: -0.02em;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    background: linear-gradient(135deg, #ffffff 0%, #bae6fd 55%, #c7d2fe 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .enter-page .brand::before {
+    content: "";
+    display: inline-block;
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: linear-gradient(135deg, #6366f1, #22d3ee);
+    box-shadow: 0 0 14px rgba(34, 211, 238, 0.65);
+  }
+
+  .enter-page .spacer {
+    flex: 1;
+    min-width: 8px;
+  }
+
+  .enter-page .bar-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-main);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+  }
+
+  .enter-page .bar-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(165, 180, 252, 0.35);
+    transform: translateY(-1px);
+  }
+
+  .enter-page .main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding: 36px 0 56px;
+  }
+
+  .enter-page .main-in {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .enter-page .panel {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 460px;
+    background: linear-gradient(160deg, rgba(30, 41, 59, 0.66) 0%, rgba(15, 23, 42, 0.56) 100%);
+    backdrop-filter: blur(26px) saturate(135%);
+    -webkit-backdrop-filter: blur(26px) saturate(135%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 26px;
+    padding: 36px 32px;
+    box-shadow:
+      0 28px 60px -15px rgba(0, 0, 0, 0.65),
+      0 0 0 1px rgba(99, 102, 241, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    animation: enterFadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+    box-sizing: border-box;
+  }
+
+  .enter-page .panel::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: 27px;
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(129, 140, 248, 0.4), rgba(34, 211, 238, 0.15), rgba(168, 85, 247, 0.3));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: 0.7;
+  }
+
+  @keyframes enterFadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(18px) scale(0.99);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .enter-page h1 {
+    font-size: 1.65rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    margin: 0 0 10px;
+    word-break: break-word;
+    background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .enter-page .code-badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #a5f3fc;
+    background: rgba(34, 211, 238, 0.12);
+    border: 1px solid rgba(34, 211, 238, 0.3);
+    padding: 2px 8px;
+    border-radius: 7px;
+    vertical-align: baseline;
+    box-shadow: 0 0 16px rgba(34, 211, 238, 0.15);
+  }
+
+  .enter-page .sub {
+    font-size: 0.925rem;
+    line-height: 1.58;
+    color: var(--text-muted);
+    margin: 0 0 24px;
+  }
+
+  .enter-page form {
+    position: relative;
+    z-index: 3;
+    margin: 0;
+  }
+
+  .enter-page .lbl {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #cbd5e1;
+    margin: 0 0 8px;
+  }
+
+  .enter-page .field {
+    width: 100%;
+    background: rgba(2, 6, 23, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 14px;
+    padding: 14px 16px;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 1rem;
+    outline: none;
+    transition: all 0.22s ease;
+    box-sizing: border-box;
+  }
+
+  .enter-page .field::placeholder {
+    color: rgba(148, 163, 184, 0.45);
+  }
+
+  .enter-page .field:focus {
+    border-color: #818cf8;
+    background: rgba(2, 6, 23, 0.65);
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.24), 0 0 24px rgba(99, 102, 241, 0.18);
+  }
+
+  .enter-page .err {
+    margin: 14px 0 0;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    color: #fca5a5;
+  }
+
+  .enter-page .row {
+    margin-top: 22px;
+  }
+
+  .enter-page .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 22px;
+    font-family: inherit;
+    font-size: 0.96rem;
+    font-weight: 600;
+    border-radius: 14px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    white-space: nowrap;
+  }
+
+  .enter-page .btn.block {
+    width: 100%;
+  }
+
+  .enter-page .btn.primary {
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 55%, #0284c7 100%);
+    background-size: 160% 160%;
+    color: #ffffff;
+    box-shadow: 0 10px 26px -6px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+
+  .enter-page .btn.primary:hover {
+    background-position: 100% 50%;
+    transform: translateY(-1.5px);
+    box-shadow: 0 14px 30px -6px rgba(99, 102, 241, 0.6), 0 0 24px rgba(34, 211, 238, 0.22);
+  }
+
+  .enter-page .btn.primary:active {
+    transform: translateY(0);
+  }
+
+  @media (max-width: 560px) {
+    .enter-page .gutter {
+      padding: 0 16px;
+    }
+
+    .enter-page .bar-in {
+      min-height: 56px;
+      gap: 8px;
+    }
+
+    .enter-page .brand {
+      font-size: 1rem;
+      gap: 8px;
+    }
+
+    .enter-page .brand::before {
+      width: 8px;
+      height: 8px;
+    }
+
+    .enter-page .bar-btn {
+      padding: 7px 12px;
+      font-size: 0.8125rem;
+      border-radius: 9px;
+    }
+
+    .enter-page .main {
+      padding: 24px 0 40px;
+    }
+
+    .enter-page .panel {
+      padding: 26px 20px;
+      border-radius: 22px;
+    }
+
+    .enter-page .panel::before {
+      border-radius: 23px;
+    }
+
+    .enter-page h1 {
+      font-size: 1.42rem;
+    }
+  }
+</style>
+
+<div class="enter-page">
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="aurora-ribbon"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+    <div class="bg-grid"></div>
+  </div>
+
+  <div class="app">
+    <header class="bar">
+      <div class="bar-in gutter">
+        <span class="brand">Электронная доска</span>
+        <span class="spacer"></span>
+        <a class="bar-btn" href="{% url 'board_home' %}">Назад</a>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="main-in gutter">
+        <div class="panel">
+          <h1>{{ board.title }}</h1>
+          <p class="sub">
+            Код доски <span class="code-badge">{{ board.code }}</span>. Подпишитесь своим ФИО: оно будет видно под вашими карточками, и редактировать их сможете только вы.
+          </p>
+          <form method="post" action="{% url 'enter_board' board.code %}">
+            {% csrf_token %}
+            <label class="lbl" for="name-in">Фамилия Имя Отчество</label>
+            <input id="name-in" class="field" name="name" type="text" maxlength="80" autocomplete="name" placeholder="Иванов Иван Иванович" value="{{ name }}" required autofocus>
+            {% if error %}<p class="err" role="alert">{{ error }}</p>{% endif %}
+            <div class="row"><button class="btn primary block" type="submit">Присоединиться</button></div>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% load static %}<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>{% block title %}Электронная доска{% endblock %}</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="{% static 'boards/style.css' %}">
+<style>html,body{margin:0}body{min-height:100%}</style>
+</head>
+<body>
+{% block body %}{% endblock %}
+</body>
+</html>

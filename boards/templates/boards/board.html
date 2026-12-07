@@ -1,0 +1,18 @@
+{% extends "boards/base.html" %}
+{% load static %}
+{% block title %}{{ board.title }}{% endblock %}
+{% block body %}
+<div id="app" class="app"
+     data-code="{{ board.code }}"
+     data-state-url="{% url 'api_state' board.code %}"
+     data-cards-url="{% url 'api_cards' board.code %}"
+     data-card-url="{% url 'api_card' board.code 0 %}"
+     data-settings-url="{% url 'api_settings' board.code %}"
+     data-qr-url="{% url 'qr' board.code %}"
+     data-join-url="{{ join_url }}"
+     data-home-url="{% url 'board_home' %}"
+     data-csrf="{{ csrf_token }}"></div>
+<div id="ov" hidden><div id="box" role="dialog" aria-modal="true" aria-labelledby="m-title"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="{% static 'boards/board.js' %}"></script>
+{% endblock %}

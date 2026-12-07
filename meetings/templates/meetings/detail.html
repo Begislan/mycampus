@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load static meeting_extras %}
+{% block title %}{{ meeting.title }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'meetings/player.css' %}">{% endblock %}
+{% block content %}
+<div class="head">
+  <div class="grow">
+    <h1>{{ meeting.title }}</h1>
+    <p class="sub">{{ meeting.scheduled_at|date:"l, j E Y, H:i" }} · организатор {{ meeting.created_by|fullname }}</p>
+  </div>
+  {% if meeting.status == 'live' %}<span class="tag live"><i class="pulse"></i>Идёт сейчас</span>
+  {% elif meeting.status == 'ended' %}<span class="tag">Завершено</span>{% endif %}
+  {% if meeting.status != 'ended' %}<a class="btn" href="{% url 'meeting_room' meeting.pk %}">Войти в комнату</a>{% endif %}
+</div>
+
+<div class="cols">
+  <div>
+    {% if meeting.recording_state == 'ready' or meeting.recording_state == 'failed' %}
+      <div class="vp" data-title="{{ meeting.title }}">
+        <video preload="metadata" controls src="{% url 'recording_file' meeting.pk %}"></video>
+      </div>
+      <div class="dl">
+        <a class="btn ghost sm" href="{% url 'recording_file' meeting.pk %}?download=1">Скачать {{ meeting.recording_ext|upper }}</a>
+        {% if meeting.recording_state == 'failed' %}<span>Не удалось сконвертировать в MP4 — доступен исходный файл.</span>
+        {% else %}<span>Пробел — пауза, J / L — назад и вперёд на 10 секунд, F — на весь экран.</span>{% endif %}
+      </div>
+    {% elif meeting.recording_state == 'processing' %}
+      <div class="state"><div class="spin"></div><b>Запись собирается в MP4</b>Страница обновится сама.</div>
+      <script>setTimeout(function(){location.reload()},8000)</script>
+    {% elif meeting.recording_state == 'recording' %}
+      <div class="state"><div class="spin"></div><b>Идёт запись</b>Видео появится здесь после завершения совещания.</div>
+    {% else %}
+      <div class="state"><b>Записи нет</b>{% if meeting.status == 'ended' %}Организатор не включал запись.{% else %}Организатор включает запись в комнате.{% endif %}</div>
+    {% endif %}
+
+    {% if meeting.description %}
+    <div class="panel" style="margin-top:22px"><h2>Повестка</h2><div class="agenda">{{ meeting.description }}</div></div>
+    {% endif %}
+
+    {% if can_manage and meeting.status != 'ended' %}
+    <form method="post" action="{% url 'meeting_end' meeting.pk %}" style="margin-top:22px">{% csrf_token %}
+      <button class="btn danger" type="submit">Завершить совещание</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <aside class="panel">
+    <div class="ringrow">
+      <div class="ring" style="--p:{{ percent }}"><i>{{ percent }}%</i></div>
+      <div>
+        <div class="t">{{ present }} из {{ roster|length }} были на встрече</div>
+        <div class="m">{% if meeting.status == 'ended' %}не пришли: {{ absent }}{% else %}ещё не заходили: {{ absent }}{% endif %}</div>
+      </div>
+    </div>
+    <div class="roster">
+    {% for r in roster %}
+      <div class="person {% if not r.att.first_joined %}absent{% endif %}">
+        <span class="avatar" style="--h:{{ r.user.pk|hue }}">{{ r.user|initials }}</span>
+        <div class="grow">
+          <div class="nm">{{ r.user|fullname }}</div>
+          <div class="meta">{% if r.att.first_joined %}с {{ r.att.first_joined|date:"H:i" }}, на связи {{ r.att.minutes }} мин{% else %}не заходил{% endif %}</div>
+        </div>
+        {% if r.att.online_now %}<span class="tag live"><i class="pulse"></i>В комнате</span>
+        {% elif r.att.first_joined %}<span class="tag ok">Был</span>
+        {% elif meeting.status == 'ended' %}<span class="tag bad">Не пришёл</span>
+        {% else %}<span class="tag">Ожидается</span>{% endif %}
+      </div>
+    {% endfor %}
+    </div>
+  </aside>
+</div>
+<script src="{% static 'meetings/player.js' %}"></script>
+{% endblock %}

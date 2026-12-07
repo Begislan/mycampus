@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load meeting_extras %}
+{% block content %}
+{% with nxt=upcoming|first rest=upcoming|slice:"1:" %}
+<div class="head">
+  <div class="grow"><h1>Совещания</h1><p class="sub">Присутствие обязательно. Встречи записываются.</p></div>
+  {% if user.is_staff %}<a class="btn" href="{% url 'meeting_create' %}">Созвать совещание</a>{% endif %}
+</div>
+
+{% if nxt %}
+<section class="hero">
+  <div>
+    <div class="when">
+      {% if nxt.status == 'live' %}<span class="tag live"><i class="pulse"></i>Идёт сейчас</span>
+      {% else %}<span>{{ nxt.scheduled_at|date:"l, j E, H:i" }}</span><span id="countdown" data-t="{{ nxt.scheduled_at|date:'c' }}"></span>{% endif %}
+    </div>
+    <h2>{{ nxt.title }}</h2>
+    {% if nxt.description %}<p class="d">{{ nxt.description|truncatechars:160 }}</p>{% endif %}
+    <div class="who">
+      <div class="stack">
+        {% for u in nxt.invitees.all|slice:":5" %}<span class="avatar sm" style="--h:{{ u.pk|hue }}">{{ u|initials }}</span>{% endfor %}
+        {% if nxt.invitees.count > 5 %}<span class="avatar sm more">+{{ nxt.invitees.count|add:"-5" }}</span>{% endif %}
+      </div>
+      <span>{{ nxt.invitees.count }} участников · организатор {{ nxt.created_by|fullname }}</span>
+    </div>
+  </div>
+  <a class="btn" href="{% url 'meeting_room' nxt.pk %}">Войти в комнату</a>
+</section>
+{% endif %}
+
+<div class="sect"><h2>Предстоящие</h2></div>
+<div class="mlist">
+{% for m in rest %}
+  <div class="mcard">
+    <div class="date"><b>{{ m.scheduled_at|date:"j" }}</b><span>{{ m.scheduled_at|date:"b" }}</span></div>
+    <div class="grow">
+      <a class="ttl" href="{% url 'meeting_detail' m.pk %}">{{ m.title }}</a>
+      <div class="meta">{{ m.scheduled_at|date:"l, H:i" }} · {{ m.created_by|fullname }}</div>
+    </div>
+    {% if m.status == 'live' %}<span class="tag live"><i class="pulse"></i>Идёт</span>{% endif %}
+    <a class="btn ghost sm" href="{% url 'meeting_room' m.pk %}">Войти</a>
+  </div>
+{% empty %}
+  <div class="empty">{% if nxt %}Других совещаний пока нет.{% else %}Предстоящих совещаний нет.{% if user.is_staff %} <a href="{% url 'meeting_create' %}">Созвать первое</a>.{% endif %}{% endif %}</div>
+{% endfor %}
+</div>
+
+<div class="sect"><h2>Прошедшие</h2></div>
+<div class="mlist">
+{% for m in past %}
+  <div class="mcard">
+    <div class="date"><b>{{ m.scheduled_at|date:"j" }}</b><span>{{ m.scheduled_at|date:"b" }}</span></div>
+    <div class="grow">
+      <a class="ttl" href="{% url 'meeting_detail' m.pk %}">{{ m.title }}</a>
+      <div class="meta">{{ m.scheduled_at|date:"Y, H:i" }}</div>
+    </div>
+    {% if m.recording_state == 'ready' or m.recording_state == 'failed' %}<span class="tag ok">Есть запись</span>
+    {% elif m.recording_state == 'processing' %}<span class="tag warn">Обработка</span>
+    {% else %}<span class="tag">Без записи</span>{% endif %}
+  </div>
+{% empty %}
+  <div class="empty">Прошедших совещаний пока нет.</div>
+{% endfor %}
+</div>
+{% endwith %}
+<script>
+(function(){
+  var el=document.getElementById('countdown'); if(!el) return;
+  var t=new Date(el.dataset.t).getTime();
+  function tick(){
+    var s=Math.round((t-Date.now())/1000);
+    if(s<=0){el.textContent='пора заходить';return;}
+    var d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
+    el.textContent='через '+(d?d+' д ':'')+(h?h+' ч ':'')+m+' мин';
+  }
+  tick(); setInterval(tick,30000);
+})();
+</script>
+{% endblock %}

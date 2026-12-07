@@ -1,0 +1,515 @@
+{% extends "boards/base.html" %}
+
+{% block body %}
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&display=swap');
+
+  :root {
+    --bg-base: #090d16;
+    --glass-bg: rgba(255, 255, 255, 0.045);
+    --glass-bg-hover: rgba(255, 255, 255, 0.08);
+    --glass-border: rgba(255, 255, 255, 0.11);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #6366f1;
+    --accent-hover: #4f46e5;
+    --accent-glow: rgba(99, 102, 241, 0.4);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-base);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Анимированный фон */
+  .bg-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 0%, #161e36 0%, var(--bg-base) 75%);
+  }
+
+  /* Тонкая сетка поверх фона */
+  .bg-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
+  }
+
+  /* Плавающие световые сферы */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.55;
+    animation: floatOrb 18s infinite alternate ease-in-out;
+  }
+
+  .orb-1 {
+    width: 480px;
+    height: 480px;
+    background: #4f46e5;
+    top: -120px;
+    left: -100px;
+  }
+
+  .orb-2 {
+    width: 420px;
+    height: 420px;
+    background: #0ea5e9;
+    bottom: -100px;
+    right: -80px;
+    animation-delay: -6s;
+    animation-duration: 22s;
+  }
+
+  .orb-3 {
+    width: 340px;
+    height: 340px;
+    background: #8b5cf6;
+    top: 40%;
+    left: 55%;
+    opacity: 0.35;
+    animation-delay: -12s;
+    animation-duration: 25s;
+  }
+
+  @keyframes floatOrb {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(45px, -35px) scale(1.08); }
+    100% { transform: translate(-30px, 40px) scale(0.95); }
+  }
+
+  /* Каркас приложения */
+  .app {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .gutter {
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* Верхняя панель */
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(9, 13, 22, 0.65);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--glass-border);
+  }
+
+  .bar-in {
+    height: 68px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .brand {
+    font-weight: 700;
+    font-size: 1.15rem;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, #ffffff 0%, #a5b4fc 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .brand::before {
+    content: "";
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: linear-gradient(135deg, #6366f1, #38bdf8);
+    box-shadow: 0 0 12px var(--accent-glow);
+  }
+
+  .spacer {
+    flex: 1;
+  }
+
+  .who {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.05);
+    padding: 6px 12px;
+    border-radius: 99px;
+    border: 1px solid var(--glass-border);
+  }
+
+  .bar-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 16px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-main);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+  }
+
+  .bar-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.25);
+    transform: translateY(-1px);
+  }
+
+  /* Основной контент */
+  .main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding: 48px 0 64px;
+  }
+
+  .main-in {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+  }
+
+  /* Стеклянные карточки */
+  .panel {
+    width: 100%;
+    max-width: 460px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    padding: 36px 32px;
+    box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    animation: fadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .panel.wide {
+    max-width: 760px;
+    animation-delay: 0.1s;
+  }
+
+  @keyframes fadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  h1 {
+    font-size: 1.65rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    margin-bottom: 8px;
+  }
+
+  h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    margin-bottom: 18px;
+  }
+
+  .sub {
+    font-size: 0.925rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+  }
+
+  /* Уведомления Django */
+  .msgs {
+    list-style: none;
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .msgs li {
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    color: #fca5a5;
+  }
+
+  .msgs li.success {
+    background: rgba(16, 185, 129, 0.14);
+    border-color: rgba(16, 185, 129, 0.35);
+    color: #6ee7b7;
+  }
+
+  /* Поля ввода и формы */
+  .lbl {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .field {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 1rem;
+    outline: none;
+    transition: all 0.2s ease;
+  }
+
+  .field::placeholder {
+    color: rgba(148, 163, 184, 0.45);
+  }
+
+  .field:focus {
+    border-color: var(--accent);
+    background: rgba(0, 0, 0, 0.45);
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
+  }
+
+  .field.code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-align: center;
+    text-transform: uppercase;
+    padding: 16px;
+  }
+
+  .row {
+    margin-top: 16px;
+  }
+
+  /* Кнопки */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 22px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border-radius: 14px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .btn.block {
+    width: 100%;
+  }
+
+  .btn.primary {
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    color: #ffffff;
+    box-shadow: 0 8px 20px -6px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+
+  .btn.primary:hover {
+    background: linear-gradient(135deg, #7174f5 0%, #5850ec 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px -6px rgba(99, 102, 241, 0.55);
+  }
+
+  .btn.primary:active {
+    transform: translateY(0);
+  }
+
+  /* Сетка досок организатора */
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 14px;
+  }
+
+  .tile {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    color: var(--text-main);
+    transition: all 0.22s ease;
+  }
+
+  .tile:hover {
+    background: var(--glass-bg-hover);
+    border-color: rgba(99, 102, 241, 0.5);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.6);
+  }
+
+  .tile b {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.35;
+    word-break: break-word;
+  }
+
+  .tile span {
+    align-self: flex-start;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: #a5b4fc;
+    background: rgba(99, 102, 241, 0.16);
+    border: 1px solid rgba(99, 102, 241, 0.28);
+    padding: 4px 10px;
+    border-radius: 8px;
+  }
+
+  .empty {
+    color: var(--text-muted);
+    font-size: 0.925rem;
+    line-height: 1.5;
+    padding: 20px;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 14px;
+    border: 1px dashed var(--glass-border);
+  }
+
+  .hr {
+    border: none;
+    height: 1px;
+    background: var(--glass-border);
+    margin: 24px 0;
+  }
+
+  /* Форма создания новой доски */
+  .create {
+    display: flex;
+    gap: 12px;
+  }
+
+  .create .field {
+    flex: 1;
+  }
+
+  @media (max-width: 560px) {
+    .panel {
+      padding: 28px 20px;
+      border-radius: 20px;
+    }
+    .create {
+      flex-direction: column;
+    }
+    .who {
+      display: none;
+    }
+  }
+</style>
+
+<!-- Анимированный фон -->
+<div class="bg-canvas" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="bg-grid"></div>
+</div>
+
+<div class="app">
+  <header class="bar">
+    <div class="bar-in gutter">
+      <span class="brand">Электронная доска</span>
+      <span class="spacer"></span>
+      {% if user.is_authenticated %}
+        <span class="who">{{ user.get_username }}</span>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="bar-btn" type="submit">Выйти</button></form>
+      {% else %}
+        <a class="bar-btn" href="{% url 'accounts:login' %}">Вход для организатора</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="main-in gutter">
+      <div class="panel">
+        <h1>Присоединиться к доске</h1>
+        <p class="sub">Введите код доски, который показал организатор, или отсканируйте QR-код камерой телефона.</p>
+        {% if messages %}<ul class="msgs">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+        <form method="post" action="{% url 'join' %}">
+          {% csrf_token %}
+          <label class="lbl" for="code-in">Код доски</label>
+          <input id="code-in" class="field code" name="code" type="text" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="K7M2QX" required autofocus>
+          <div class="row"><button class="btn primary block" type="submit">Продолжить</button></div>
+        </form>
+      </div>
+
+      {% if user.is_authenticated %}
+      <div class="panel wide">
+        <h2>Ваши доски</h2>
+        {% if boards %}
+          <div class="tiles">
+            {% for b in boards %}
+              <a class="tile" href="{% url 'board' b.code %}" style="text-decoration:none"><b>{{ b.title }}</b><span>{{ b.code }}</span></a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="empty">Досок пока нет. Создайте первую, и участники смогут присоединиться по коду или QR-коду.</p>
+        {% endif %}
+        <hr class="hr">
+        <form class="create" method="post" action="{% url 'create_board' %}">
+          {% csrf_token %}
+          <input class="field" name="title" maxlength="80" placeholder="Название новой доски" aria-label="Название новой доски" required>
+          <button class="btn primary" type="submit">Создать доску</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Новое совещание{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><h1>Созвать совещание</h1>
+<p class="sub">Приглашённые получат письмо со ссылкой. В отчёте будет видно, кто не пришёл.</p></div></div>
+<form method="post" class="card form">{% csrf_token %}
+  {{ form.non_field_errors }}
+  <label class="l" for="id_title">Тема</label>{{ form.title }}{{ form.title.errors }}
+  <label class="l" for="id_description">Повестка</label>{{ form.description }}
+  <label class="l" for="id_scheduled_at">Начало</label>{{ form.scheduled_at }}{{ form.scheduled_at.errors }}
+  <label class="l">Обязаны присутствовать</label>
+  <div class="pick">
+    <button type="button" class="btn ghost sm" data-all="1">Выбрать всех</button>
+    <button type="button" class="btn ghost sm" data-all="0">Снять выбор</button>
+  </div>
+  {{ form.invitees }}{{ form.invitees.errors }}
+  <div class="actions"><button class="btn" type="submit">Созвать</button><a class="btn ghost" href="{% url 'meeting_list' %}">Отмена</a></div>
+</form>
+<script>
+document.querySelectorAll('[data-all]').forEach(function(b){b.addEventListener('click',function(){
+  document.querySelectorAll('#id_invitees input').forEach(function(i){i.checked=b.dataset.all==='1';});});});
+</script>
+{% endblock %}

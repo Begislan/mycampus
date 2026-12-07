@@ -1,0 +1,325 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- Телефонго адаптация болушу үчүн эң маанилүү тег -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %} mycampus {% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/bootstrap.css' %}">
+    <link rel="stylesheet" href="{% static 'css/bootstrap.rtl.css' %}">
+    <link rel="stylesheet" href="{% static 'css/bootstrap.rtl.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Unbounded:wght@700&display=swap"
+          rel="stylesheet">
+</head>
+<body>
+
+
+<style>
+     :root {
+        --mc-ink: #121838;
+        --mc-blue: #3b5bff;
+        --mc-sun: #ffc93c;
+        --mc-mint: #2ec4a0;
+        --mc-paper: #f5f6fb;
+    }
+
+    .mc-nav {
+        position: sticky;
+        top: 12px;
+        z-index: 1030;
+        margin: 12px;
+        padding: .55rem .75rem .55rem 1rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, .86);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(18, 24, 56, .08);
+        box-shadow: 0 10px 30px rgba(18, 24, 56, .08);
+        font-family: 'Manrope', system-ui, sans-serif;
+    }
+
+    /* Телефондо ачылган меню тегерек пилюлада эмес, жумуранураак блокто */
+    @media (max-width: 991.98px) {
+        .mc-nav { border-radius: 28px; }
+    }
+
+    /* Профиль жана баскычтар чоң экранда эң оң жакка */
+    .mc-nav > .container-fluid { width: 100%; }
+
+    @media (min-width: 992px) {
+        .mc-nav .navbar-collapse {
+            display: flex !important;
+            align-items: center;
+            flex-grow: 1;
+        }
+
+        .mc-nav-actions { margin-left: auto !important; }
+    }
+
+    /* Бренд */
+    .mc-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: .6rem;
+        text-decoration: none;
+        color: var(--mc-ink);
+        font-family: 'Unbounded', 'Manrope', sans-serif;
+        font-weight: 700;
+        font-size: 1.05rem;
+        letter-spacing: -0.02em;
+    }
+
+    .mc-brand-mark {
+        width: 34px;
+        height: 34px;
+        border-radius: 11px;
+        background: var(--mc-blue);
+        display: grid;
+        place-items: center;
+        position: relative;
+        transform: rotate(-6deg);
+        transition: transform .25s ease;
+    }
+
+    .mc-brand:hover .mc-brand-mark { transform: rotate(4deg); }
+
+    .mc-brand-mark::after {
+        content: "";
+        position: absolute;
+        right: -3px;
+        top: -3px;
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: var(--mc-sun);
+        border: 2px solid #fff;
+    }
+
+    .mc-brand-mark svg { width: 18px; height: 18px; }
+
+    /* Навигация шилтемелери */
+    .mc-nav-links .nav-link {
+        color: #4a5173;
+        font-weight: 600;
+        font-size: .92rem;
+        padding: .5rem 1rem;
+        border-radius: 999px;
+        transition: background-color .18s ease, color .18s ease;
+    }
+
+    .mc-nav-links .nav-link:hover {
+        background: var(--mc-paper);
+        color: var(--mc-ink);
+    }
+
+    .mc-nav-links .nav-link.active {
+        background: var(--mc-ink);
+        color: #fff;
+    }
+
+    /* Колдонуучу */
+    .mc-nav-user {
+        display: inline-flex;
+        align-items: center;
+        gap: .55rem;
+        padding: .22rem .85rem .22rem .25rem;
+        border-radius: 999px;
+        background: var(--mc-paper);
+        border: 1px solid transparent;
+        text-decoration: none;
+        transition: border-color .18s ease, background-color .18s ease;
+    }
+
+    .mc-nav-user:hover {
+        background: #fff;
+        border-color: var(--mc-blue);
+    }
+
+    .mc-nav-avatar-ring {
+        width: 34px;
+        height: 34px;
+        padding: 2px;
+        border-radius: 50%;
+        background: conic-gradient(var(--mc-blue), var(--mc-mint), var(--mc-sun), var(--mc-blue));
+        display: inline-flex;
+        flex-shrink: 0;
+    }
+
+    .mc-nav-avatar,
+    .mc-nav-avatar-initials {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        border: 2px solid #fff;
+    }
+
+    .mc-nav-avatar { object-fit: cover; background: #e2e8f0; }
+
+    .mc-nav-avatar-initials {
+        background: var(--mc-ink);
+        color: var(--mc-sun);
+        font-size: .78rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .mc-nav-username {
+        color: var(--mc-ink);
+        font-size: .88rem;
+        font-weight: 700;
+        max-width: 130px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Баскычтар */
+    .mc-nav-btn-login {
+        background: var(--mc-sun);
+        color: var(--mc-ink);
+        border: 0;
+        font-weight: 700;
+        border-radius: 999px;
+        padding: .55rem 1.4rem;
+        transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .mc-nav-btn-login:hover,
+    .mc-nav-btn-login:focus {
+        background: var(--mc-sun);
+        color: var(--mc-ink);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(255, 201, 60, .5);
+    }
+
+    .mc-nav-btn-logout {
+        background: transparent;
+        color: var(--mc-ink);
+        border: 1.5px solid rgba(18, 24, 56, .18);
+        font-weight: 700;
+        border-radius: 999px;
+        padding: .45rem 1.1rem;
+        transition: background-color .18s ease, color .18s ease, border-color .18s ease;
+    }
+
+    .mc-nav-btn-logout:hover,
+    .mc-nav-btn-logout:focus {
+        background: var(--mc-ink);
+        border-color: var(--mc-ink);
+        color: #fff;
+    }
+
+    /* Бургер баскыч */
+    .mc-nav-toggler {
+        border: 0;
+        background: var(--mc-paper);
+        border-radius: 50%;
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        padding: 0;
+    }
+
+    .mc-nav-toggler svg { width: 20px; height: 20px; }
+
+    .mc-nav a:focus-visible,
+    .mc-nav button:focus-visible {
+        outline: 3px solid var(--mc-sun);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .mc-brand-mark, .mc-nav-btn-login, .mc-nav-user { transition: none; }
+    }
+</style>
+
+<nav class="navbar navbar-expand-lg mc-nav">
+    <div class="container-fluid px-1">
+
+        <a class="mc-brand" href="/">
+            <span class="mc-brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 9l10-5 10 5-10 5z"/>
+                    <path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/>
+                </svg>
+            </span>
+            MyCampus
+        </a>
+
+        <button class="navbar-toggler mc-nav-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarColor01" aria-controls="navbarColor01"
+                aria-expanded="false" aria-label="Менюну ачуу">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#121838" stroke-width="2.4" stroke-linecap="round"
+                 aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h16"/>
+            </svg>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarColor01">
+
+            <ul class="navbar-nav mc-nav-links ms-lg-4 mt-3 mt-lg-0 gap-lg-1">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'board_home' %}active{% endif %}"
+                       href="{% url 'board_home' %}">Доска</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'meeting_list' %}active{% endif %}"
+                       href="{% url 'meeting_list' %}">Жолугушуулар</a>
+                </li>
+            </ul>
+
+            <!-- Чоң экранда эң оң жагына барат -->
+            <div class="mc-nav-actions d-flex align-items-center flex-wrap gap-2 my-3 my-lg-0">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'accounts:profile' %}" class="mc-nav-user">
+                        <span class="mc-nav-avatar-ring">
+                            {% if user.avatar %}
+                                <img src="{{ user.avatar.url }}"
+                                     alt="{{ user.first_name|default:user.username }}"
+                                     class="mc-nav-avatar">
+                            {% else %}
+                                <span class="mc-nav-avatar-initials">
+                                    {{ user.first_name|default:user.username|slice:":1"|upper }}
+                                </span>
+                            {% endif %}
+                        </span>
+                        <span class="mc-nav-username">{{ user.first_name|default:user.username }}</span>
+                    </a>
+
+                    <form method="post" action="{% url 'accounts:logout' %}" class="m-0">
+                        {% csrf_token %}
+                        <button type="submit" class="btn mc-nav-btn-logout btn-sm">Чыгуу</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}" class="btn mc-nav-btn-login btn-sm">Кирүү</a>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+</nav>
+
+
+
+{% block content %}
+
+
+{% endblock %}
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
+        crossorigin="anonymous"></script>
+
+</body>
+</html>

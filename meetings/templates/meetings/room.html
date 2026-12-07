@@ -1,0 +1,132 @@
+{% load static %}<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ meeting.title }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+html,body{height:100%;margin:0;background:#0c1022;color:#eef0fb;font:15px/1.4 "Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{display:flex;flex-direction:column}
+.bar{display:flex;gap:12px;align-items:center;padding:8px 14px;background:#151a33;border-bottom:1px solid #262d50}
+.bar .t{font-weight:700;margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec{display:none;align-items:center;gap:6px;color:#ff7b6b;font-weight:600}
+.rec.on{display:flex}.rec i{width:9px;height:9px;border-radius:50%;background:#ff7b6b}
+button,a.b{font:inherit;font-weight:600;border:1px solid #333b66;background:#1f2547;color:#eef0fb;border-radius:10px;padding:8px 14px;cursor:pointer;text-decoration:none}
+button.red{background:#d93b45;border-color:#d93b45}
+button:focus-visible,a.b:focus-visible{outline:3px solid #6c93ff;outline-offset:2px}
+#jitsi{flex:1;min-height:0}
+#note{padding:8px 14px;background:#272a5c;color:#d9d6ff;font-size:14px}
+</style>
+</head>
+<body>
+<div class="bar">
+  <span class="t">{{ meeting.title }}</span>
+  <span class="rec" id="rec"><i></i>Идёт запись</span>
+  {% if can_manage %}
+    <button id="recBtn" type="button">Начать запись</button>
+    <form method="post" action="{% url 'meeting_end' meeting.pk %}" id="endForm" style="margin:0">{% csrf_token %}
+      <button class="red" type="submit">Завершить для всех</button></form>
+  {% endif %}
+  <a class="b" href="{% url 'meeting_detail' meeting.pk %}" target="_blank" rel="noopener">Отчёт</a>
+</div>
+{% if can_manage %}<div id="note">Организатор: нажмите «Начать запись» и выберите эту вкладку (с включённым звуком вкладки). После завершения совещания запись автоматически превратится в MP4. Если запись ведёт сервер Jitsi (Jibri) — кнопка не нужна.</div>{% endif %}
+<div id="jitsi"></div>
+
+{% csrf_token %}
+<script src="https://{{ jitsi_domain }}/external_api.js"></script>
+<script>
+const CSRF = document.querySelector('[name=csrfmiddlewaretoken]').value;
+const presenceUrl = a => `/meetings/{{ meeting.pk }}/presence/${a}/`;
+let timer = null, inRoom = false;
+
+function post(a){ return fetch(presenceUrl(a),{method:'POST',headers:{'X-CSRFToken':CSRF},keepalive:true}).then(r=>r.json()).then(j=>{ if(j.ended) location.href="{% url 'meeting_detail' meeting.pk %}"; }).catch(()=>{}); }
+function beaconLeave(){ const fd=new FormData(); fd.append('csrfmiddlewaretoken',CSRF); navigator.sendBeacon(presenceUrl('leave'),fd); }
+
+const api = new JitsiMeetExternalAPI("{{ jitsi_domain }}", {
+  roomName: "{{ meeting.room_name }}",
+  parentNode: document.getElementById('jitsi'),
+  width: '100%', height: '100%',
+  userInfo: { displayName: "{{ display_name|escapejs }}" },
+  configOverwrite: { prejoinPageEnabled: false, subject: "{{ meeting.title|escapejs }}" },
+});
+api.addListener('videoConferenceJoined', () => { inRoom = true; post('join'); timer = setInterval(()=>post('ping'), 30000); });
+api.addListener('videoConferenceLeft', () => { inRoom = false; clearInterval(timer); post('leave'); stopRec(); });
+window.addEventListener('pagehide', () => { if (inRoom) beaconLeave(); });
+
+// ----- Запись из браузера организатора -----
+let recorder = null, idx = 0, queue = Promise.resolve();
+let done = Promise.resolve();   // выполнится, когда всё загружено и вызван finish
+let busy = false, starting = false, failed = false, saved = 0;
+const uploadUrl = "{% url 'recording_upload' meeting.pk %}";
+const finishUrl = "{% url 'recording_finish' meeting.pk %}";
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function sendChunk(blob, i){
+  if (failed) return;           // после потерянного куска дописывать нельзя — файл испортится
+  let error = '';
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const fd = new FormData(); fd.append('chunk', blob, 'chunk.webm'); fd.append('index', i);
+    try {
+      const r = await fetch(uploadUrl,{method:'POST',body:fd,headers:{'X-CSRFToken':CSRF}});
+      if (r.ok && !r.redirected) { saved++; return; }
+      error = r.redirected ? 'сессия истекла' : 'HTTP ' + r.status;
+      if (![502,503,504].includes(r.status)) break;
+    } catch(e) { error = e.message; }
+    await sleep(1000 * attempt);
+  }
+  failed = true;
+  console.error('Кусок записи не загружен', i, blob.size, error);
+  stopRec();
+  alert('Запись не сохраняется: ' + error + ' (кусок ' + i + ', ' + Math.round(blob.size/1024) + ' КБ)');
+}
+async function finishRec(){
+  if (!saved) return;
+  try {
+    const r = await fetch(finishUrl,{method:'POST',headers:{'X-CSRFToken':CSRF}});
+    if (!r.ok) alert('Сервер не начал обработку записи: HTTP ' + r.status);
+  } catch(e) { alert('Сервер не начал обработку записи: ' + e.message); }
+}
+async function startRec(){
+  if (starting || busy) return;
+  if (saved && !confirm('Новая запись заменит предыдущую. Продолжить?')) return;
+  starting = true;
+  let stream = null;
+  try {
+    stream = await navigator.mediaDevices.getDisplayMedia({video:true,audio:true,preferCurrentTab:true});
+    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus') ? 'video/webm;codecs=vp8,opus' : 'video/webm';
+    const r = new MediaRecorder(stream,{mimeType:mime, videoBitsPerSecond:1000000, audioBitsPerSecond:64000});
+    idx = 0; saved = 0; failed = false; queue = Promise.resolve();
+    r.ondataavailable = e => { if (e.data.size) { const i = idx++; queue = queue.then(()=>sendChunk(e.data,i)); } };
+    let resolveDone;
+    const finished = new Promise(res => resolveDone = res);
+    // Срабатывает и при кнопке, и когда пользователь нажал «Закрыть доступ» в браузере.
+    r.onstop = () => {
+      recorder = null;
+      stream.getTracks().forEach(t=>t.stop());
+      document.getElementById('rec').classList.remove('on'); setBtn('Начать запись');
+      queue.then(finishRec).finally(() => { busy = false; resolveDone(); });
+    };
+    stream.getVideoTracks()[0].addEventListener('ended', stopRec);
+    r.start(3000);               // маленькие куски, чтобы не упираться в лимит размера запроса
+    recorder = r; done = finished; busy = true;
+    document.getElementById('rec').classList.add('on'); setBtn('Остановить запись');
+  } catch(e) {
+    if (stream) stream.getTracks().forEach(t=>t.stop());
+    alert('Запись не начата: ' + e.message);
+  } finally { starting = false; }
+}
+// Остановить, дождаться загрузки всех кусков и попросить сервер собрать MP4.
+function stopRec(){
+  if (recorder && recorder.state !== 'inactive') recorder.stop();
+  return done;
+}
+function setBtn(t){ const b=document.getElementById('recBtn'); if(b) b.textContent=t; }
+const rb = document.getElementById('recBtn');
+if (rb) rb.addEventListener('click', ()=> recorder ? stopRec() : startRec());
+const ef = document.getElementById('endForm');
+if (ef) ef.addEventListener('submit', async ev => { if (busy) { ev.preventDefault(); await stopRec(); ef.submit(); } });
+window.addEventListener('beforeunload', ev => { if (busy) { ev.preventDefault(); ev.returnValue = ''; } });
+</script>
+</body>
+</html>

@@ -1,0 +1,538 @@
+{% extends 'core/base.html' %}
+
+{% load static %}
+
+{% block title %} mycampus {% endblock %}
+
+{% block content %}
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@500;700&display=swap"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --mc-ink: #121838;
+            --mc-blue: #3b5bff;
+            --mc-sun: #ffc93c;
+            --mc-mint: #2ec4a0;
+            --mc-paper: #f5f6fb;
+            --mc-radius: 28px;
+        }
+
+        .mc-page {
+            font-family: 'Manrope', system-ui, sans-serif;
+            color: var(--mc-ink);
+        }
+
+        .mc-page h1, .mc-page h2, .mc-page h3 {
+            font-family: 'Unbounded', 'Manrope', sans-serif;
+            letter-spacing: -0.02em;
+        }
+
+        /* ---------- HERO ---------- */
+        .mc-hero {
+            position: relative;
+            overflow: hidden;
+            border-radius: 36px;
+            background: var(--mc-ink);
+            min-height: 460px;
+            height: 78vh;
+            max-height: 780px;
+        }
+
+        .mc-hero video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: .75;
+        }
+
+        .mc-hero::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(100deg, rgba(18, 24, 56, .94) 0%, rgba(18, 24, 56, .6) 50%, rgba(18, 24, 56, .1) 100%);
+        }
+
+        .mc-hero-inner {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            padding: clamp(1.5rem, 5vw, 4.5rem);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .mc-hero h1 {
+            color: #fff;
+            font-weight: 700;
+            font-size: clamp(2.2rem, 5.6vw, 4.4rem);
+            line-height: 1.05;
+            max-width: 12ch;
+            margin-bottom: 1.25rem;
+            animation: mcRise .9s cubic-bezier(.2, .8, .2, 1) both;
+        }
+
+        .mc-hero p {
+            color: rgba(255, 255, 255, .85);
+            font-size: clamp(1rem, 1.7vw, 1.25rem);
+            line-height: 1.6;
+            max-width: 52ch;
+            margin-bottom: 2rem;
+            animation: mcRise .9s .15s cubic-bezier(.2, .8, .2, 1) both;
+        }
+
+        .mc-hero .mc-actions {
+            animation: mcRise .9s .3s cubic-bezier(.2, .8, .2, 1) both;
+        }
+
+        @keyframes mcRise {
+            from { opacity: 0; transform: translateY(28px); }
+            to { opacity: 1; transform: none; }
+        }
+
+        .mc-btn-sun {
+            background: var(--mc-sun);
+            color: var(--mc-ink);
+            font-weight: 700;
+            border: 0;
+            border-radius: 999px;
+            padding: .85rem 1.8rem;
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .mc-btn-sun:hover {
+            background: var(--mc-sun);
+            color: var(--mc-ink);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px rgba(255, 201, 60, .45);
+        }
+
+        .mc-btn-ghost {
+            color: #fff;
+            border: 1.5px solid rgba(255, 255, 255, .55);
+            border-radius: 999px;
+            padding: .85rem 1.8rem;
+            font-weight: 600;
+            backdrop-filter: blur(6px);
+        }
+
+        .mc-btn-ghost:hover {
+            background: #fff;
+            color: var(--mc-ink);
+        }
+
+        /* Hero ичиндеги сүзүүчү чипстер */
+        .mc-chip {
+            position: absolute;
+            z-index: 3;
+            right: clamp(1rem, 5vw, 4rem);
+            background: rgba(255, 255, 255, .92);
+            border-radius: 20px;
+            padding: .8rem 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, .25);
+        }
+
+        .mc-chip b { font-family: 'Unbounded', sans-serif; font-size: 1.15rem; }
+        .mc-chip small { color: #5b6280; display: block; line-height: 1.2; }
+        .mc-chip .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--mc-mint); box-shadow: 0 0 0 5px rgba(46, 196, 160, .25); }
+        .mc-chip-1 { bottom: 18%; }
+        .mc-chip-2 { bottom: calc(18% + 84px); right: calc(clamp(1rem, 5vw, 4rem) + 70px); }
+
+        @media (max-width: 768px) {
+            .mc-hero { height: auto; min-height: 420px; border-radius: 26px; }
+            .mc-chip { display: none; }
+        }
+
+        /* ---------- СЕКЦИЯ БАШЫ ---------- */
+        .mc-section-title {
+            font-size: clamp(1.4rem, 2.6vw, 2rem);
+            font-weight: 700;
+            margin: 0;
+        }
+
+        /* ---------- BENTO ---------- */
+        .mc-tile {
+            position: relative;
+            overflow: hidden;
+            border-radius: var(--mc-radius);
+            padding: 1.75rem;
+            height: 100%;
+            min-height: 240px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-decoration: none;
+            color: inherit;
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+
+        .mc-tile:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 22px 44px rgba(18, 24, 56, .18);
+        }
+
+        .mc-tile h3 { font-size: clamp(1.2rem, 2vw, 1.7rem); font-weight: 700; margin-bottom: .6rem; }
+        .mc-tile p { margin: 0; max-width: 34ch; line-height: 1.55; opacity: .88; }
+
+        .mc-tile .mc-go {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+            transition: transform .25s ease;
+        }
+
+        .mc-tile:hover .mc-go { transform: rotate(-45deg); }
+
+        .mc-tile-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; position: relative; z-index: 2; }
+
+        .mc-tile-blue { background: var(--mc-blue); color: #fff; }
+        .mc-tile-blue .mc-go { background: #fff; color: var(--mc-blue); }
+        .mc-tile-dark { background: var(--mc-ink); color: #fff; }
+        .mc-tile-dark .mc-go { background: var(--mc-mint); color: var(--mc-ink); }
+        .mc-tile-sun { background: var(--mc-sun); color: var(--mc-ink); }
+        .mc-tile-sun .mc-go { background: var(--mc-ink); color: var(--mc-sun); }
+        .mc-tile-mint { background: #d8f5ec; color: var(--mc-ink); }
+        .mc-tile-mint .mc-go { background: var(--mc-ink); color: #fff; }
+
+        /* Плиткалардын фонундагы чоң иконкалар */
+        .mc-tile .mc-art {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 56%;
+            max-width: 260px;
+            opacity: .22;
+            pointer-events: none;
+        }
+
+        /* ---------- САЙДБАР ---------- */
+        @media (min-width: 992px) {
+            .mc-side { position: sticky; top: 90px; }
+        }
+
+        .mc-card {
+            background: #fff;
+            border: 0;
+            border-radius: var(--mc-radius);
+            box-shadow: 0 10px 34px rgba(18, 24, 56, .08);
+            overflow: hidden;
+        }
+
+        .story-ring {
+            padding: 3px;
+            background: conic-gradient(var(--mc-blue), var(--mc-mint), var(--mc-sun), var(--mc-blue));
+            border-radius: 50%;
+            display: inline-block;
+            transition: transform .2s ease;
+        }
+
+        .story-item:hover .story-ring { transform: scale(1.08); }
+
+        .story-avatar {
+            width: 48px;
+            height: 48px;
+            object-fit: cover;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            display: block;
+        }
+
+        .stories-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+        .stories-scroll::-webkit-scrollbar { display: none; }
+
+        .mc-stat {
+            background: var(--mc-paper);
+            border-radius: 16px;
+            padding: .7rem .4rem;
+            text-align: center;
+        }
+
+        .mc-stat b { display: block; font-family: 'Unbounded', sans-serif; font-size: .95rem; }
+        .mc-stat span { font-size: .7rem; color: #5b6280; }
+
+        .mc-news-item {
+            display: block;
+            padding: 1rem 1.25rem;
+            text-decoration: none;
+            color: var(--mc-ink);
+            border-top: 1px solid #eceef6;
+            transition: background .2s ease;
+        }
+
+        .mc-news-item:hover { background: var(--mc-paper); }
+
+        .mc-tag {
+            font-size: .72rem;
+            font-weight: 700;
+            border-radius: 999px;
+            padding: .2rem .65rem;
+        }
+
+        .mc-tag-new { background: #e4e9ff; color: var(--mc-blue); }
+        .mc-tag-event { background: #d8f5ec; color: #12806a; }
+
+        .mc-page a:focus-visible, .mc-page button:focus-visible {
+            outline: 3px solid var(--mc-sun);
+            outline-offset: 3px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .mc-hero h1, .mc-hero p, .mc-hero .mc-actions { animation: none; }
+            .mc-tile, .mc-tile .mc-go, .story-ring { transition: none; }
+        }
+    </style>
+
+    <div class="mc-page container-fluid my-3 my-md-4 px-2 px-md-4">
+
+        <!-- HERO -->
+        <section class="mb-4 mb-lg-5">
+            <div class="mc-hero shadow-lg">
+                <video autoplay loop muted playsinline
+                       poster="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1400&q=80">
+                    <source src="{% static 'video/campus-bg.mp4' %}" type="video/mp4">
+                </video>
+
+                <div class="mc-hero-inner">
+                    <h1>Бүт кампус бир жерде</h1>
+                    <p>Окуу материалдары, электрондук доска жана онлайн жолугушуулар — заманбап билим алуу үчүн
+                        керектүүнүн баары ушул платформада.</p>
+
+                    <div class="mc-actions d-flex flex-wrap gap-3">
+                        <a href="{% url 'board_home' %}" class="btn btn-lg mc-btn-sun">Доскага өтүү</a>
+                        <a href="{% url 'meeting_list' %}" class="btn btn-lg mc-btn-ghost">Онлайн жолугушуу</a>
+                    </div>
+                </div>
+
+                <div class="mc-chip mc-chip-2">
+                    <span class="dot"></span>
+                    <div><b>128</b><small>азыр онлайн</small></div>
+                </div>
+                <div class="mc-chip mc-chip-1">
+                    <div><b>1 420</b><small>студент катталган</small></div>
+                </div>
+            </div>
+        </section>
+
+        <div class="row g-3 g-lg-4">
+
+            <!-- СОЛ ЖАК -->
+            <aside class="col-12 col-lg-3 order-2 order-lg-1">
+                <div class="mc-side">
+
+                    <div id="mobileNewsMenu">
+
+                        <!-- Активдүү колдонуучулар -->
+                        <div class="mc-card mb-3">
+                            <div class="px-4 pt-4 pb-2 d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0 fw-bold">Активдүү колдонуучулар</h6>
+                                <span class="badge rounded-pill d-inline-flex align-items-center gap-1"
+                                      style="background:#d8f5ec; color:#12806a;">
+                                    <span class="rounded-circle d-inline-block"
+                                          style="width:6px;height:6px;background:var(--mc-mint);"></span>
+                                    128
+                                </span>
+                            </div>
+
+                            <div class="px-4 pb-4">
+                                <div class="d-flex gap-3 overflow-x-auto stories-scroll py-2">
+
+                                    <a href="#" class="story-item text-decoration-none text-center flex-shrink-0" style="width: 60px;">
+                                        <div class="story-ring position-relative">
+                                            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80"
+                                                 alt="Айгерим" class="story-avatar">
+                                            <span class="position-absolute bottom-0 end-0 border border-white rounded-circle"
+                                                  style="width:12px;height:12px;background:var(--mc-mint);" title="Онлайн"></span>
+                                        </div>
+                                        <small class="d-block fw-semibold text-truncate mt-1" style="font-size:.72rem;color:var(--mc-ink);">Айгерим</small>
+                                    </a>
+
+                                    <a href="#" class="story-item text-decoration-none text-center flex-shrink-0" style="width: 60px;">
+                                        <div class="story-ring position-relative">
+                                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80"
+                                                 alt="Нурлан" class="story-avatar">
+                                            <span class="position-absolute bottom-0 end-0 border border-white rounded-circle"
+                                                  style="width:12px;height:12px;background:var(--mc-mint);" title="Онлайн"></span>
+                                        </div>
+                                        <small class="d-block fw-semibold text-truncate mt-1" style="font-size:.72rem;color:var(--mc-ink);">Нурлан</small>
+                                    </a>
+
+                                    <a href="#" class="story-item text-decoration-none text-center flex-shrink-0" style="width: 60px;">
+                                        <div class="story-ring position-relative">
+                                            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80"
+                                                 alt="Мадина" class="story-avatar">
+                                        </div>
+                                        <small class="d-block fw-semibold text-truncate mt-1" style="font-size:.72rem;color:var(--mc-ink);">Мадина</small>
+                                    </a>
+
+                                    <a href="#" class="story-item text-decoration-none text-center flex-shrink-0" style="width: 60px;">
+                                        <div class="story-ring position-relative">
+                                            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80"
+                                                 alt="Бекзат" class="story-avatar">
+                                            <span class="position-absolute bottom-0 end-0 border border-white rounded-circle"
+                                                  style="width:12px;height:12px;background:var(--mc-mint);" title="Онлайн"></span>
+                                        </div>
+                                        <small class="d-block fw-semibold text-truncate mt-1" style="font-size:.72rem;color:var(--mc-ink);">Бекзат</small>
+                                    </a>
+
+                                    <!-- Django цикли үчүн мисал:
+                                    {% for student in active_users %}
+                                    <a href="#" class="story-item text-decoration-none text-center flex-shrink-0" style="width: 60px;">
+                                        <div class="story-ring position-relative">
+                                            <img src="{{ student.avatar.url }}" alt="{{ student.username }}" class="story-avatar">
+                                        </div>
+                                        <small class="d-block fw-semibold text-truncate mt-1" style="font-size:.72rem;color:var(--mc-ink);">
+                                            {{ student.first_name|default:student.username }}
+                                        </small>
+                                    </a>
+                                    {% endfor %}
+                                    -->
+                                </div>
+
+                                <div class="row g-2 mt-2">
+                                    <div class="col-4"><div class="mc-stat"><b style="color:var(--mc-blue);">1 420</b><span>Катталган</span></div></div>
+                                    <div class="col-4"><div class="mc-stat"><b style="color:#12806a;">+48</b><span>Бүгүн</span></div></div>
+                                    <div class="col-4"><div class="mc-stat"><b>94%</b><span>Активдүү</span></div></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Жаңылыктар -->
+                        <div class="mc-card">
+                            <div class="px-4 pt-4 pb-3">
+                                <h6 class="mb-0 fw-bold">Акыркы жаңылыктар</h6>
+                            </div>
+
+                            <a href="#" class="mc-news-item">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="mc-tag mc-tag-new">Жаңы</span>
+                                    <small class="text-secondary">Бүгүн</small>
+                                </div>
+                                <p class="mb-1 fw-bold small">Жаңы окуу курсуна кабыл алуу башталды</p>
+                                <small class="text-secondary d-block text-truncate">Толук маалымат жана катталуу шарттары</small>
+                            </a>
+
+                            <a href="#" class="mc-news-item">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="mc-tag mc-tag-event">Иш-чара</span>
+                                    <small class="text-secondary">Кечээ</small>
+                                </div>
+                                <p class="mb-1 fw-bold small">Студенттер арасында программалоо боюнча олимпиада</p>
+                                <small class="text-secondary d-block text-truncate">Каттоо жума аягына чейин уланат</small>
+                            </a>
+
+                            <a href="#" class="mc-news-item text-center fw-bold small" style="color: var(--mc-blue);">
+                                Бардык жаңылыктар
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+            </aside>
+
+            <!-- ОҢ ЖАК: Bento -->
+            <main class="col-12 col-lg-9 order-1 order-lg-2">
+
+                <div class="d-flex justify-content-between align-items-end mb-3 px-1">
+                    <h2 class="mc-section-title">Эмне кыла алабыз?</h2>
+                </div>
+
+                <div class="row g-3 g-lg-4">
+
+                    <!-- Электрондук доска (чоң) -->
+                    <div class="col-12 col-md-7">
+                        <a href="{% url 'board_home' %}" class="mc-tile mc-tile-blue" style="min-height: 300px;">
+                            <svg class="mc-art" viewBox="0 0 120 120" fill="none" stroke="#fff" stroke-width="4"
+                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="10" y="18" width="100" height="66" rx="8"/>
+                                <path d="M30 66l18-20 14 12 24-30"/>
+                                <path d="M40 104h40M60 84v20"/>
+                            </svg>
+                            <span></span>
+                            <div class="mc-tile-foot">
+                                <div>
+                                    <h3>Электрондук доска</h3>
+                                    <p>Чийип, жазып, идеяларды бирге иштеп чыгыңыз. Ар бир сабак көрүнүктүү жана түшүнүктүү.</p>
+                                </div>
+                                <span class="mc-go" aria-hidden="true">&rarr;</span>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- Онлайн жолугушуу -->
+                    <div class="col-12 col-md-5">
+                        <a href="{% url 'meeting_list' %}" class="mc-tile mc-tile-dark" style="min-height: 300px;">
+                            <svg class="mc-art" viewBox="0 0 120 120" fill="none" stroke="#fff" stroke-width="4"
+                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="8" y="30" width="72" height="60" rx="10"/>
+                                <path d="M80 52l30-16v48L80 68"/>
+                            </svg>
+                            <span></span>
+                            <div class="mc-tile-foot">
+                                <div>
+                                    <h3>Онлайн жолугушуу</h3>
+                                    <p>Видео сабак же кеңешме — бир шилтеме менен.</p>
+                                </div>
+                                <span class="mc-go" aria-hidden="true">&rarr;</span>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- Интеллектуалдык оюн -->
+                    <div class="col-12 col-md-5">
+                        <a href="https://intellectgames.vercel.app/index.html" class="mc-tile mc-tile-sun">
+                            <svg class="mc-art" viewBox="0 0 120 120" fill="none" stroke="#121838" stroke-width="4"
+                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M60 14a28 28 0 0 0-16 51v13h32V65a28 28 0 0 0-16-51z"/>
+                                <path d="M46 94h28M50 108h20"/>
+                            </svg>
+                            <span></span>
+                            <div class="mc-tile-foot">
+                                <div>
+                                    <h3>Интеллектуалдык оюн</h3>
+                                    <p>Викторина менен билимиңизди сынап, досторуңуз менен таймашыңыз.</p>
+                                </div>
+                                <span class="mc-go" aria-hidden="true">&rarr;</span>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- Эки команда - бир жарыш -->
+                    <div class="col-12 col-md-7">
+                        <a href="https://gamer-84b1.onrender.com/" class="mc-tile mc-tile-mint">
+                            <svg class="mc-art" viewBox="0 0 120 120" fill="none" stroke="#121838" stroke-width="4"
+                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M30 100V20l40 14-40 14"/>
+                                <circle cx="88" cy="84" r="16"/>
+                                <path d="M80 84l6 6 10-12"/>
+                            </svg>
+                            <span></span>
+                            <div class="mc-tile-foot">
+                                <div>
+                                    <h3>Эки команда — бир жарыш</h3>
+                                    <p>Командаларга бөлүнүп, ылдамдыкка жана тактыкка жарышыңыз.</p>
+                                </div>
+                                <span class="mc-go" aria-hidden="true">&rarr;</span>
+                            </div>
+                        </a>
+                    </div>
+
+                </div>
+            </main>
+
+        </div>
+    </div>
+
+{% endblock %}
