@@ -127,7 +127,6 @@
       body.append(
         h('label', { class: 'lbl', for: 'm-text' }, 'Текст'), ta,
         h('label', { class: 'lbl', for: 'm-col' }, 'Колонка'), sel,
-        h('p', { class: 'meta', text: 'Автор: ' + card.author + ' (вы)' }),
         h('div', { class: 'row' },
           h('button', { class: 'btn primary', onclick: function () {
             var t = ta.value.trim(); if (!t) { toast('Текст не может быть пустым.'); return; }
@@ -136,7 +135,7 @@
           h('span', { class: 'spacer' }),
           twoStep('Удалить', 'Точно удалить?', 'danger', function () { act('DELETE', cardUrl(card.id), undefined, closeModal); })));
     } else {
-      body.append(h('p', { class: 'readtext', text: card.text }), h('p', { class: 'meta', text: 'Автор: ' + card.author }));
+      body.append(h('p', { class: 'readtext', text: card.text }));
       if (d.organizer) body.append(h('div', { class: 'row' }, twoStep('Удалить карточку', 'Точно удалить?', 'danger', function () { act('DELETE', cardUrl(card.id), undefined, closeModal); })));
     }
     openModal(card.mine ? 'Карточка' : 'Карточка участника', body);
@@ -217,7 +216,6 @@
     var d = S.data, clickable = c.mine || d.organizer;
     var el = h('article', { class: 'card' + (c.mine ? ' mine' : '') + (!c.mine && d.organizer ? ' adm' : ''), 'data-id': c.id, tabindex: clickable ? '0' : null },
       h('p', { class: 'text', text: c.text }),
-      h('div', { class: 'by' + (c.mine ? ' me' : ''), text: c.mine ? c.author + ' (вы)' : c.author }),
       c.mine ? h('span', { class: 'edit-ic', 'aria-hidden': 'true' }) : null);
     if (c.mine) {
       el.querySelector('.edit-ic').innerHTML = PENCIL;
